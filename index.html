@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Libros para Emprendedor - Catálogo IA</title>
+    <!-- Fuente moderna de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Archivo de estilos principal -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Modal de Gemini IA -->
+<div class="custom-modal" id="geminiModal">
+    <div class="modal-header">
+        <span id="modalTitle"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg> Asistente de Lectura</span>
+        <button class="modal-close" onclick="closeModal()" aria-label="Cerrar modal">✕</button>
+    </div>
+    <div class="modal-content" id="modalContent">
+        <!-- El contenido generado aparecerá aquí -->
+    </div>
+</div>
+
+<!-- Menú lateral -->
+<div class="side-menu" id="sideMenu">
+    <div class="menu-header">
+        <h3 style="font-size: 1.2rem;">Libros para <span>Emprendedor</span></h3>
+        <button class="close-menu" id="closeMenuBtn" aria-label="Cerrar menú">✕</button>
+    </div>
+    <div class="menu-links">
+        <a href="#" id="menuCategoriasLink">Categorías</a>
+        <a href="#" id="menuInformacionLink">Información</a>
+        <a href="#">Más vendidos</a>
+    </div>
+</div>
+
+<!-- Menú del Carrito -->
+<div class="cart-menu" id="cartMenu">
+    <div class="menu-header" style="padding: 20px; border-bottom: 1px solid var(--border-color);">
+        <h3 style="font-size: 1.2rem;">Tu <span>Carrito</span> <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="margin-right:2px"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></h3>
+        <button class="close-menu" onclick="cerrarCarrito()" aria-label="Cerrar carrito">✕</button>
+    </div>
+    <div class="cart-items-container" id="cartItemsContainer">
+        <p style="text-align:center; color:var(--text-muted); margin-top: 20px;">Tu carrito está vacío.</p>
+    </div>
+    <div class="cart-footer">
+        <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-bottom: 15px;">
+            <span>Total:</span>
+            <span id="cartTotalText" style="color: var(--accent);">Gs. 0</span>
+        </div>
+        <button class="ai-btn" style="width: 100%; justify-content: center;" onclick="pedirCarritoPorWhatsApp()">
+            Pedir Carrito por WhatsApp
+        </button>
+    </div>
+</div>
+
+<!-- ================= BOTÓN FLOTANTE Y POPOVER IA ================= -->
+<button class="floating-ai-btn" id="floatingAiBtn" title="Asistente Recomendador" aria-label="Asistente Recomendador">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="ai-sparkle" style="top:-5px; right:-5px; background:var(--bg-main); border-radius:50%; padding:2px;"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg></span>
+</button>
+
+<div class="ai-popover" id="aiPopover">
+    <div class="ai-popover-header">
+        <span><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg> ¿Qué quieres leer?</span>
+        <button class="close-popover" onclick="closeAiPopover()" aria-label="Cerrar popover">✕</button>
+    </div>
+    <p style="color: #a0a0a0; font-size: 0.85rem; margin: 0;">Cuéntame qué temas te gustan o cómo te sientes hoy.</p>
+    <div class="ai-input-group">
+        <label for="aiInput" class="sr-only" style="display:none;">Indica qué temas te gustan</label>
+        <textarea id="aiInput" class="ai-input" rows="2" placeholder="Ej: Me gustan las historias sobre el espacio…"></textarea>
+        <button class="ai-btn" onclick="pedirRecomendacionIA()"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg> Sorpréndeme</button>
+    </div>
+</div>
+<!-- =============================================================== -->
+
+<div class="container">
+    <!-- Header Sticky -->
+    <div style="position: sticky; top: 0; background-color: var(--bg-main); z-index: 100; padding-top: 20px; margin-top: -20px; padding-bottom: 10px; margin-bottom: 20px;">
+    <!-- Top bar -->
+    <div class="top-bar" style="margin-bottom: 15px; padding-top: 5px;">
+        <div class="left-icons">
+            <button class="icon-btn" id="menuToggleBtn" title="Menú" aria-label="Abrir menú">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </button>
+        </div>
+        <div class="logo" id="logoHome" style="position:relative;">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg> Libros para <span>Emprendedor</span>
+            <div id="adminBadge" style="display:none; position:absolute; top:-15px; right:0; background:#ef4444; color:white; font-size:0.6rem; padding:2px 6px; border-radius:4px; font-weight:bold;">ADMIN</div>
+        </div>
+        <div class="right-icons" style="display: flex; gap: 15px; align-items:center;">
+            <button class="icon-btn" id="adminAddBtn" onclick="openAdminNewBook()" style="display:none; font-size:1.2rem; background:none; border:none; color:var(--text-main); cursor:pointer;" title="Añadir Libro"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            <button class="icon-btn" onclick="abrirCarrito()" title="Ver Carrito" aria-label="Abrir carrito" style="position: relative;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="margin-right:2px"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <div class="cart-badge" id="cartBadge">0</div>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Buscador Integrado -->
+    <div style="margin-bottom: 25px; display: flex; justify-content: center; width: 100%;">
+        <div style="position: relative; width: 100%; max-width: 600px;">
+            <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color:#666;"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="text" id="searchInput" placeholder="Buscar por título o autor..." style="width: 100%; padding: 14px 14px 14px 45px; border-radius: 30px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-size: 1rem; outline: none; transition: box-shadow 0.2s, border-color 0.2s;">
+            <style>
+                #searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2); }
+            </style>
+        </div>
+    </div>
+    </div>
+
+    <!-- Fila de categorías -->
+    <div class="categories-row" id="categoriesBar">
+        <button class="cat-btn active" data-genre="all">Todo el Catálogo</button>
+        <button class="cat-btn" data-genre="desarrollo">Desarrollo Personal</button>
+        <button class="cat-btn" data-genre="negocios">Negocios</button>
+        <button class="cat-btn" data-genre="ficcion">Ficción</button>
+        <button class="cat-btn" data-genre="ciencia">Ciencia</button>
+    </div>
+
+    <!-- Grid dinámico de libros -->
+    <div class="books-grid" id="booksGrid"></div>
+
+    <footer>
+        <p>Libros para Emprendedor © <span onclick="toggleAdminMode()" style="cursor: default;">2026</span></p>
+        <p style="color: var(--accent); margin-top: 5px;">Envíos a todo el país · Atención por WhatsApp</p>
+    </footer>
+</div>
+
+<!-- ================= MODAL ADMIN (NUEVO/EDITAR) ================= -->
+<div class="custom-modal" id="adminBookModal">
+    <div class="modal-header">
+        <span id="adminModalTitle">Detalles del Libro</span>
+        <button class="modal-close" onclick="closeAdminModal()">✕</button>
+    </div>
+    <div class="modal-content" style="padding:20px; display:flex; flex-direction:column; gap:15px; text-align:left;">
+        <input type="hidden" id="adminBookId">
+        
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:bold;">T&iacute;tulo</label>
+            <input type="text" id="adminBookTitle" style="padding:10px; border-radius:8px; border:1px solid #ccc; width:100%;">
+        </div>
+        
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:bold;">Autor</label>
+            <input type="text" id="adminBookAuthor" style="padding:10px; border-radius:8px; border:1px solid #ccc; width:100%;">
+        </div>
+        
+        <div style="display:flex; gap:15px;">
+            <div style="display:flex; flex-direction:column; gap:5px; flex:1;">
+                <label style="font-size:0.85rem; font-weight:bold;">G&eacute;nero</label>
+                <select id="adminBookGenre" style="padding:10px; border-radius:8px; border:1px solid #ccc; width:100%;">
+                    <option value="desarrollo">Desarrollo Personal</option>
+                    <option value="negocios">Negocios</option>
+                    <option value="ficcion">Ficci&oacute;n</option>
+                    <option value="ciencia">Ciencia</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px; flex:1;">
+                <label style="font-size:0.85rem; font-weight:bold;">Precio</label>
+                <input type="number" id="adminBookPrice" style="padding:10px; border-radius:8px; border:1px solid #ccc; width:100%;">
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-size:0.85rem; font-weight:bold;">URL de Portada</label>
+            <input type="text" id="adminBookImg" style="padding:10px; border-radius:8px; border:1px solid #ccc; width:100%;">
+        </div>
+
+        <button onclick="saveAdminBook()" style="background:var(--success, #10b981); color:white; padding:12px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:10px;"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Guardar Libro</button>
+    </div>
+</div>
+<!-- =============================================================== -->
+
+<!-- Scripts modulares -->
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/ai.js"></script>
+</body>
+</html>
